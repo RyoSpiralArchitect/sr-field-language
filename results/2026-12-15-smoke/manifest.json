@@ -1,0 +1,138 @@
+{
+  "run_id": "494efce1aed308515f75ca0c6aa4fd661730cdb867f3f67bb60a03094d8950df",
+  "plan_sha256": "0628aafb7d700efcd781e1bf2b2845292d356f713373d5b4b5685aad282555f4",
+  "execution_ready": true,
+  "backend": "hf",
+  "pretrained": true,
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "python": "3.12.14",
+  "cuda": "13.2",
+  "packages": {
+    "torch": "2.13.0+cu132",
+    "transformers": "5.13.0",
+    "tokenizers": "0.22.2",
+    "numpy": "2.2.3",
+    "scipy": "1.17.1",
+    "huggingface-hub": "1.33.0",
+    "safetensors": "0.8.0"
+  },
+  "matmul_precision": "highest",
+  "tf32": false,
+  "model_revisions": {
+    "encoder": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "generator": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+  },
+  "tokenizer_revisions": {
+    "encoder": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "generator": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
+  },
+  "encoder_dim": 384,
+  "generator_dim": 2048,
+  "generator_vocab": 151936,
+  "template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+  "chat_args": {
+    "add_generation_prompt": true,
+    "enable_thinking": false
+  },
+  "samples": {
+    "single": {
+      "suffix": "|im_start|>user\n今日の空を見てください。<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "tail_ids": [
+        198,
+        102242,
+        15767,
+        34794,
+        131356,
+        71215,
+        1773,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "tokens": [
+        "Ċ",
+        "ä»ĬæĹ¥",
+        "ãģ®",
+        "ç©º",
+        "ãĤĴè¦ĭãģ¦",
+        "ãģıãģłãģķãģĦ",
+        "ãĢĤ",
+        "<|im_end|>",
+        "Ċ",
+        "<|im_start|>",
+        "assistant",
+        "Ċ",
+        "<think>",
+        "ĊĊ",
+        "</think>",
+        "ĊĊ"
+      ],
+      "token_position": 17,
+      "token_id": 271
+    },
+    "multi": {
+      "suffix": "m_end|>\n<|im_start|>user\n風は？<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "tail_ids": [
+        198,
+        151644,
+        872,
+        198,
+        101369,
+        15322,
+        11319,
+        151645,
+        198,
+        151644,
+        77091,
+        198,
+        151667,
+        271,
+        151668,
+        271
+      ],
+      "tokens": [
+        "Ċ",
+        "<|im_start|>",
+        "user",
+        "Ċ",
+        "é¢¨",
+        "ãģ¯",
+        "ï¼Ł",
+        "<|im_end|>",
+        "Ċ",
+        "<|im_start|>",
+        "assistant",
+        "Ċ",
+        "<think>",
+        "ĊĊ",
+        "</think>",
+        "ĊĊ"
+      ],
+      "token_position": 31,
+      "token_id": 271
+    }
+  },
+  "choice_ids": {
+    "A": [
+      32
+    ],
+    "B": [
+      33
+    ]
+  },
+  "eos_token_ids": [
+    151643,
+    151645
+  ],
+  "attention": "eager",
+  "dtype": "float32",
+  "autocast": false,
+  "layer_index": 17
+}

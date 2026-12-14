@@ -1,0 +1,135 @@
+{
+  "profile": "smoke",
+  "seed": 20261215,
+  "contract": {
+    "spec": "field-language/v0.1.1",
+    "stage": "v0.1a",
+    "condition": "observe_only",
+    "field_readout": "F0",
+    "serialization": "role-lines/v1",
+    "execution_ready": false,
+    "models": {
+      "generator": "Qwen/Qwen3-1.7B",
+      "encoder": "intfloat/multilingual-e5-small",
+      "generator_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+      "encoder_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "generator_dim": 2048,
+      "encoder_dim": 384,
+      "generator_layers": 28,
+      "encoder_layers": 12
+    },
+    "dtype": "float32",
+    "calibration_dtype": "float64",
+    "attention": "eager",
+    "autocast": false,
+    "batch": 1,
+    "layer": 17,
+    "position": "last_non_padding_prefill",
+    "encoder_prefix": "query: ",
+    "encoder_limit": 480,
+    "generator_limit": 2048,
+    "closed_max_new_tokens": 8,
+    "chat_args": {
+      "add_generation_prompt": true,
+      "enable_thinking": false
+    },
+    "rank": 64,
+    "ridge": [
+      1e-05,
+      0.0001,
+      0.001,
+      0.01,
+      0.1
+    ],
+    "gamma": 0.1,
+    "percentile": 95,
+    "probe_l2": [
+      0.0001,
+      0.001,
+      0.01,
+      0.1,
+      1.0
+    ],
+    "bootstrap": 500,
+    "minimum_errors": 30,
+    "profiles": {
+      "smoke": {
+        "align": 96,
+        "validation": 24,
+        "calibration": 48,
+        "probe": 128,
+        "eval": 32
+      },
+      "pilot": {
+        "align": 4096,
+        "validation": 512,
+        "calibration": 1024,
+        "probe": 1024,
+        "eval": 1024
+      }
+    },
+    "future": {
+      "enabled": false,
+      "primary_alpha": 0.1,
+      "primary_cap": 0.01,
+      "cap_panel": [
+        0.01,
+        0.03,
+        0.05,
+        0.1
+      ],
+      "dose_panel": [
+        0.01,
+        0.03,
+        0.05,
+        0.1
+      ],
+      "controls": [
+        "none",
+        "positive",
+        "negative",
+        "donor",
+        "random"
+      ],
+      "retention": {
+        "seed": 712053,
+        "draws": 1024,
+        "independent_episode_per_draw": true,
+        "mixture": {
+          "copy": 0.25,
+          "entity_number": 0.25,
+          "arithmetic": 0.25,
+          "ordinary": 0.25
+        },
+        "one_sided_confidence": 0.95,
+        "max_damage_upper": 0.01
+      }
+    }
+  },
+  "sources": {
+    "__init__.py": "ffc62d47b910ee4fe3683e27d0204fe3a72863a6ba2cd7e9243bfa9f687c415e",
+    "__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
+    "analysis.py": "1b9057f1f22ef149bfe61e4d846daa275c63da0fa278f5e512257627ee4c5976",
+    "bridge.py": "5f8da91d13faf614ae8cda8dc580825e65a9ce25e5ac9e1e6010467c5533b9f0",
+    "cli.py": "e69ced9b183628465f88a6f09477617a8b3e93366058f0359e4cf01e4895e29c",
+    "datasets.py": "31362849fa380f0d5fc59e508bcff2b3c71deab79af55f581a3806d0f910a1c0",
+    "diagnostics.py": "0a03edddbc46eee7f55ce8f3fc917dcb9ffa6bcfb551af12bec95c0327164eb8",
+    "field.py": "44e969690298e7a84c71a8f02969373ee36ea9f9df3999a49980667a8d6c3020",
+    "files.py": "e911a5dda1f7ea34dcdbf20bedf9d8828c79383992783d42911e7abde417e001",
+    "models.py": "c48c10f0a541658031cf46923ed85869d7243b6cf020025a497477148305f5c9",
+    "ordinary.py": "919f79b0a2c19da9184b6c6f1de287e04b7abc1ce7ca249c40a2195a7410fa23",
+    "retention.py": "dc0a66a57101f0b30b0be2b43a772e31201876ac8ca496b8964ac824915345e4",
+    "runtime.py": "eaf9fa70d3cfd9c62139643a0061d7fda741de2424c60e6330b42113cb2e3627"
+  },
+  "inputs": {
+    "align.jsonl": "6403cb28180045404556c8d3a3c460f5e251523bbebe4dbd4b5eb57acf9bde56",
+    "calibration.jsonl": "96f0f2771cf15cb66a2f5ebb3a10d6dedcfd39a18954aaad2c6811b2e2c12273",
+    "tasks.jsonl": "59b34ce176ebb353c0d10f00a87b34a21de15d6162ba6f1b26459ea545c08d33",
+    "validation.jsonl": "c070593a00ceed7e67319a1255599a9f510f0d32f22c7ca181b59d61a413a7f7"
+  },
+  "sealed": {
+    "labels.jsonl": "3e6400c77b818a4f104a5247127e1c766a9b24813c135003f3ca2d2f27437cf8",
+    "retention_cases.jsonl": "eaf5c340e4dc263185b94f3b763d532f39ef91f0a24739b37f921c117630f7c2",
+    "retention_labels.jsonl": "693c18849ed2505c82b0b7481cd20bdb097870e9a106c01904c4591a1d2d9fa5"
+  }
+}

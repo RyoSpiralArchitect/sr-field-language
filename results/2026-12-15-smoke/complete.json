@@ -1,0 +1,18 @@
+{
+  "run_id": "494efce1aed308515f75ca0c6aa4fd661730cdb867f3f67bb60a03094d8950df",
+  "calibration_id": "1c41b386e823e46f3c268af7b51f1c23b549ba69da81b1251ecc613d5b521c57",
+  "files": {
+    "align.jsonl": "b47902999de8ad684f531c947fb6ed94dca9acb76d06326b8a5f23c9c4d76999",
+    "align.npz": "6c41a0f48eb2c6db4bcdd5c7bff95337fb6a07a510165d5c0925056b1533b74a",
+    "bridge.npz": "c06b5aa2a5c3c2ddf627ef392344f2a62b4cd141cded1cd0fe127ae54a095399",
+    "calibration.jsonl": "e6d5f8dfb59c713039522842a108032cb2286820c68e188e11b61d79a5a40b94",
+    "calibration.npz": "1a18a35d1fdc2c8409434d6f698d91bdeee49982e93a60e2264f8abada16bd95",
+    "logits.npy": "6e21f15e879160b0e14d25ea35151cf67f652eabff92dd62474cf43fb062e1de",
+    "manifest.json": "a7aff9fe0eccf590b0022f8d540144d4042c0bae2d3cca5656c7fcd5969441f9",
+    "tasks.jsonl": "d6b93c76598402509f6fc7651eb5879c706ad57468e3cf26c3e75efdc80b8d8b",
+    "tasks.npz": "1b19729f24ac519a6a1d46f3edf83dd0fd074b7437926dfc1cbc44056eafba6b",
+    "validation.jsonl": "ba7f94b722512ca7ee8d8dcc28703ed20ba182287aa97f5dfb019594f746ddd0",
+    "validation.npz": "3b3736c4a62aa6c4bcc47ed4189c89ece2fb074881943043e9b5cf09249c21af"
+  },
+  "elapsed_s": 16.205763631034642
+}
