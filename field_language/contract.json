@@ -1,0 +1,49 @@
+{
+  "spec": "field-language/v0.1.1",
+  "stage": "v0.1a",
+  "condition": "observe_only",
+  "field_readout": "F0",
+  "serialization": "role-lines/v1",
+  "execution_ready": false,
+  "models": {
+    "generator": "Qwen/Qwen3-1.7B",
+    "encoder": "intfloat/multilingual-e5-small",
+    "generator_revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "encoder_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "generator_dim": 2048, "encoder_dim": 384,
+    "generator_layers": 28, "encoder_layers": 12
+  },
+  "dtype": "float32",
+  "calibration_dtype": "float64",
+  "attention": "eager",
+  "autocast": false,
+  "batch": 1,
+  "layer": 17,
+  "position": "last_non_padding_prefill",
+  "encoder_prefix": "query: ",
+  "encoder_limit": 480,
+  "generator_limit": 2048,
+  "closed_max_new_tokens": 8,
+  "chat_args": {"add_generation_prompt": true, "enable_thinking": false},
+  "rank": 64,
+  "ridge": [0.00001, 0.0001, 0.001, 0.01, 0.1],
+  "gamma": 0.1,
+  "percentile": 95,
+  "probe_l2": [0.0001, 0.001, 0.01, 0.1, 1.0],
+  "bootstrap": 500,
+  "minimum_errors": 30,
+  "profiles": {
+    "smoke": {"align": 96, "validation": 24, "calibration": 48, "probe": 128, "eval": 32},
+    "pilot": {"align": 4096, "validation": 512, "calibration": 1024, "probe": 1024, "eval": 1024}
+  },
+  "future": {
+    "enabled": false, "primary_alpha": 0.1, "primary_cap": 0.01,
+    "cap_panel": [0.01, 0.03, 0.05, 0.1], "dose_panel": [0.01, 0.03, 0.05, 0.1],
+    "controls": ["none", "positive", "negative", "donor", "random"],
+    "retention": {
+      "seed": 712053, "draws": 1024, "independent_episode_per_draw": true,
+      "mixture": {"copy": 0.25, "entity_number": 0.25, "arithmetic": 0.25, "ordinary": 0.25},
+      "one_sided_confidence": 0.95, "max_damage_upper": 0.01
+    }
+  }
+}

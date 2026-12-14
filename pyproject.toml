@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sr-field-language"
+version = "0.1.1a0"
+description = "Frozen field/language observation and structural diagnostics"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=2.2,<3",
+    "scipy>=1.15,<2",
+    "torch>=2.8,<3",
+    "transformers>=5.0,<6",
+    "tokenizers>=0.22,<1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+field-language = "field_language.cli:main"
+
+[tool.setuptools.package-data]
+field_language = ["contract.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100

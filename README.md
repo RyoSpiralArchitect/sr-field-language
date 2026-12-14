@@ -1,0 +1,75 @@
+# 🌀 sr-field-language
+
+**同じ内容でも、何が引用され、何が訂正され、何がいま有効かで答えは変わる。** その区別が、出典を残す場と、次の語を生成する言語モデルにどう表れるかを測る実験リポジトリ。
+
+> 目録には「箱は赤」とある。実物の色は青だ。<br>
+> 目録には「箱は青」とある。実物の色は赤だ。
+
+文字ごとの出現回数は同じで、目録上の色は異なる。この対と、問い方だけを変えた対を比べる。表現から正解を読めるか、共有空間に差が残るか、生成器が答えを選べるかを別々に記録する。
+
+## 実装範囲
+
+設計 v0.1.1 の最初の観測段階 **v0.1a**。場の基準条件 F0 は、出典付きの台帳を保持し、見えている発話の全文を役割付きで再符号化する。両モデルは凍結。比較スコアで出力を変更する経路はない。
+
+```text
+                 同じ時点までの可視イベント
+                      │           │
+           role-lines │           │ Qwen chat template
+                      ▼           ▼
+  multilingual-e5-small          Qwen3-1.7B
+                e [384]           h [2048]  block 17 の最終 prompt 位置
+                      │           │
+              W(e−μe) ▼           │
+               m [2048]           │
+                   Uᵀ │           │ Uᵀ(h−μh)
+                      ▼           ▼
+                 z_F [64]       z_G [64]
+                      └─── r = z_F − z_G
+```
+
+- **保持**　入力、訂正先、未解消の解釈、生成履歴、測定参照を分ける。回答は完了後に `model_output` として追加する。
+- **可読性**　引用・否定・指示対象・訂正について、上の五点、文字頻度などの表層特徴、訓練ラベル置換の線形プローブを比較する。
+- **不一致**　通常文で校正した残差のスコアと、最初のトークン分布のエントロピーによる誤答識別を比べる。修復や保持への効果は v0.1b で別途測る。
+
+[実験契約](field_language/contract.json) · [データと分割](docs/datasets.md) · [測定方法と限界](docs/protocol.md)
+
+## Furnace から始める
+
+実験機は SpiralReality-furnace。セットアップ済みの環境では、Mac のクリーンな Git checkout から次を実行する。
+
+```sh
+./scripts/furnace.sh smoke
+```
+
+ローカルの HEAD をアーカイブし、Furnace の新しいディレクトリで校正、観測、オフライン解析を行う。重みは固定リビジョンのキャッシュから読む。レポートは手元の `runs/<job>/run/analysis/report.md`、全配列は Furnace の `~/work/sr-field-language/jobs/<job>/run/runtime/` に残る。`pilot` は本数を増やす別の実行で、未使用の構造課題を消費する。
+
+### 新しい Linux 環境での準備
+
+Python 3.12 と uv を使用する。下の例は CUDA 13.2 向け。Furnace のランチャーは `~/work/sr-field-language/.venv` を使う。重みの取得はオンラインで一度だけ行う。
+
+```sh
+envdir="$HOME/work/sr-field-language/.venv"
+uv venv --python 3.12 "$envdir"
+uv pip install --python "$envdir/bin/python" --torch-backend cu132 -r requirements-furnace.txt
+source "$envdir/bin/activate"
+python scripts/cache_models.py --download
+```
+
+実験機で checkout から直接実行する場合は以下の通り。全段階で同じコードと環境を使う。
+
+```sh
+export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python -m field_language prepare --profile smoke --out runs/first
+python -m field_language observe --backend hf --device cuda --out runs/first
+python -m field_language analyze --out runs/first
+```
+
+### 重みを取得せずに検査する
+
+```sh
+python -m pip install -e '.[test]'
+python -m pytest -q
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m field_language run --out runs/wiring
+```
+
+最後のコマンドは乱数初期化した小型 BERT と小型 Qwen3、テスト用の文字トークナイザーを使う。性能評価には使えない。すべての実行で新しい出力先を指定する。失敗記録と既存の結果は上書きしない。
