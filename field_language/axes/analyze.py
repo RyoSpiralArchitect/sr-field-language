@@ -10,6 +10,7 @@ import numpy as np
 from scipy.special import expit, log_expit, logsumexp
 
 from ..files import check, load_rows, read, rows, sha, write
+from .factorial import factorial
 from .geometry import geometry
 from .observe import ARMS, LIMIT, parent
 from .pairs import summarize_pairs
@@ -233,6 +234,7 @@ def analyze(base, observed, out):
         preds, readouts = fit_readouts(features, records, seed=SEED)
         summary.update(
             behavior=aggregate(records),
+            factorial=factorial(records),
             pairs=pairs,
             readouts=readouts,
             geometry=geometry(features, records, rank=8, seed=SEED),
