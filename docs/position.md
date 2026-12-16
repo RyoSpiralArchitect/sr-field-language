@@ -22,3 +22,27 @@
 先頭から最大8トークン、greedy、Qwen3-1.7B、FP32、非思考テンプレート、F0、層17。E5 の表現は前回固定した変換で保存する。モデルや内部状態の編集は行わない。正解は別ファイルとし、観測プロセスに渡す入力ディレクトリから外す。分岐のたびに独立に prefill し、全語彙 logits の一致を要求する。自然に選ばれた文字の分岐では ID 列、全文、終了理由も一致させる。欠測時は全体推定を中止し、失敗の記録を残す。
 
 自然生成では先頭の2文字の相対選好と確率質量を記録し、指定の1文字だけで EOS まで完了したときに正答と選択誤りを区別する。前後の空白は除く。指定外の終了と上限打ち切りも分ける。強制した分岐での即時終了は自然生成の正答率に含めない。前回と本文が異なるので、前回の値を直接引いた差は効果量としない。
+
+## 再現と閲覧
+
+親ジョブと同じ重み・バージョンを使い、親の完了記録と射影ファイルのハッシュを検査する。初回の分岐前に計画、入力、正解キーを確定する。実行時はクリーンな HEAD だけを転送し、新しいジョブに書き込む。
+
+```bash
+./scripts/furnace_position.sh
+./scripts/furnace_position.sh --dispatch
+```
+
+保存された配列からオフラインの集計だけをやり直す場合は、Furnace 上で同じソースと環境から実行する。出力先には未使用の名前を指定する。
+
+```bash
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m field_language.position.analyze "$JOB/run" "$JOB/replay"
+```
+
+手元に戻した集計から、標準ライブラリで閲覧画面を作れる。補助スクリプトは指示順だけを入れ替えた自然回答の遷移を比較する。これは観測後の探索的な内訳。
+
+```bash
+python3 scripts/position_report.py "$JOB/analysis" "$JOB/view.html"
+python3 scripts/position_flows.py "$JOB/analysis/cases.jsonl" "$JOB/flows.json"
+```
+
+cases の添字 1 と 2 は文字組の辞書順に固定し、A/B では A と B、C/D では C と D に対応する。branches の row は上段1・下段2、mention は指示内の先1・後2。summary の arrangements は一つの入力に両文字を置いた対の集計。letter_by_position は各文字が同じ行・同じ指示位置に来る別の入力を対応付けた集計で、母集団の定義が異なる。全文の末尾の置換文字は、8トークン打ち切りで途中までのバイト列を復号した場合も含めてそのまま残す。

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>どの文字で止まるか ｜ sr-field-language v0.1b</title>
+<style>
+:root{--ink:#172e37;--paper:#f5f4ed;--line:#cbd6d1;--teal:#007968;--purple:#68539e;--muted:#54676c;--orange:#a74914}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1120px;padding:24px 32px 58px;margin:auto}
+header,.flex,.key,.filters{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}header{font:650 13px ui-monospace,monospace;letter-spacing:.07em;padding-bottom:13px;border-bottom:2px solid var(--ink)}
+header i{display:inline-block;width:11px;height:11px;background:var(--teal);border-radius:50%;box-shadow:8px 0 var(--paper),10px 0 var(--purple);margin-right:15px}
+h1{font:650 clamp(25px,4.2vw,44px)/1.45 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:-.04em;margin:24px 0 7px}h2{font-size:21px;margin:0}p{margin:7px 0 12px}small,.note,footer{font-size:13px;color:var(--muted)}
+section,footer{margin-top:24px;padding-top:20px;border-top:1px solid #aebfb7}
+select,button{padding:8px 11px;font:inherit;font-size:14px;color:var(--ink);background:white;border:1px solid #adc0bb;border-radius:8px;cursor:pointer;max-width:100%}button.active{background:var(--ink);color:#fff;border-color:var(--ink)}button:focus-visible,select:focus-visible,button:hover{outline:2px solid #03776355;outline-offset:1px}
+.filters{justify-content:flex-start}.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cards,.four{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 10px}.card,.frame,.prompt{border-radius:12px;border:1px solid var(--line);background:#fff;padding:16px 18px}.card strong{display:block;font:650 clamp(24px,3vw,34px)/1.35 ui-monospace,monospace;margin:7px 0 1px}.card strong small{font-size:15px;font-weight:450}.card h3{margin:0;font-size:15px;font-weight:600}.track{height:8px;background:#e6ebe7;position:relative;border-radius:6px;overflow:hidden}.track i{display:block;position:absolute;top:0;bottom:0;background:var(--teal);border-radius:6px}.diverge{margin:12px 0}.diverge:after{content:'';position:absolute;height:100%;left:50%;width:1px;background:var(--ink)}
+.scroll{overflow-x:auto;margin:8px 0}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;white-space:nowrap}td,th{padding:9px 10px;border-bottom:1px solid var(--line)}th{font-weight:550;font-size:13px;color:var(--muted)}td:first-child,th:first-child{text-align:left;padding-left:1px}td:last-child,th:last-child{padding-right:1px}.mono,code{font-family:ui-monospace,monospace}
+td .track{min-width:100px;width:100%;margin-top:4px;height:5px}.one{color:var(--teal)}.two{color:var(--purple)}.err{color:var(--orange)}
+.prompt{margin-top:12px;background:#e3ede8}.prompt p{margin:2px 0;font-size:16px;font-weight:550}.prompt .flex{margin-top:6px}
+.four{grid-template-columns:1fr 1fr}.frame{min-width:0}.frame .top{font-size:14px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:8px}.output{background:#f0f3f0;padding:10px 13px;margin:12px 0;border-radius:8px}
+pre{margin:3px 0;font:600 16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}details{margin-top:12px}summary{cursor:pointer;color:var(--teal);font-size:14px}code{white-space:pre-wrap;overflow-wrap:anywhere}footer{overflow-wrap:anywhere}
+@media(max-width:750px){main{padding:16px 14px 40px}header{font-size:11px}.cards,.four{grid-template-columns:1fr;gap:9px}.card,.frame,.prompt{padding:12px 14px}.card strong{font-size:24px;margin-top:2px}.card .diverge{margin:6px 0}.card h3{font-size:14px}.card>small:last-child{display:block}.note,small,footer{font-size:12px}h1{font-size:clamp(22px,6.2vw,30px)}h2{font-size:19px}.filters{gap:7px}select,button{font-size:13px;padding:7px 10px}td .track{min-width:70px}}
+</style></head>
+<body><main>
+<header><span><i></i>SR FIELD LANGUAGE</span><span>FURNACE　/　v0.1b</span></header>
+<h1>どの文字で、答えが終わるか。</h1>
+<p>同じ64問で、文字の割り当て・候補の行順・回答指示に書く順を独立に反転した。2,048入力のそれぞれに、2つの文字を別々に置いて続きを測定した。</p>
+<div class="flex"><div class="actions"><button id="ab" class="active">A / B</button><button id="cd">C / D</button>
+<select id="task" aria-label="課題"></select></div>
+<select id="metric" aria-label="集計指標"><option value="immediate">直後に終了した割合</option><option value="p_eos">直後の終了確率の平均</option><option value="stop">終了の対数オッズ平均</option></select></div>
+<div class="cards" id="effects" aria-live="polite"></div>
+<p class="note" id="explain"></p>
+<section><h2>行順と指示順をばらばらにする</h2>
+<p id="guide"></p><div id="matrix" class="scroll"></div>
+<p class="note" id="cellNote"></p></section>
+<section><h2>同じ文字を後ろへ動かすと</h2>
+<p class="note">それぞれの文字を固定し、上下の行を入れ替えた差と、回答指示で挙げる順を入れ替えた差を比べる。</p>
+<div id="conditional" class="scroll"></div></section>
+<section><h2>一問ずつ、4通りの続きを比べる</h2>
+<p class="note">上の文字組と課題を引き継ぎ、本文と正解の内容を保ったまま比較する。下の操作はこの一問の表示だけを変更する。</p>
+<div class="filters"><button id="prev" aria-label="前の問題">←</button><select id="item" aria-label="問題番号"></select><button id="next" aria-label="次の問題">→</button>
+<select id="word" aria-label="問い方"><option value="short">短い問い</option><option value="long">長い問い</option></select>
+<select id="binding" aria-label="正解の割り当て"></select></div>
+<div id="prompt" class="prompt"></div><div class="four" id="frames" aria-live="polite"></div></section>
+<section><h2>自然生成ではどう答えたか</h2><div id="natural" class="scroll"></div>
+<p class="note">正答と選択誤りは、前後の空白を除いて指定の1文字だけで EOS に到達した場合に限る。形式不正には、指定外の回答と8トークンでの打ち切りを含めた。先頭の2候補のうち正解側の logit が高い件数も独立に示した。</p></section>
+<footer id="footer"></footer><noscript>表示には JavaScript を有効にしてください。インターネット接続は不要です。</noscript>
+</main><script type="application/json" id="payload">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {items,summary:S}=JSON.parse($('payload').textContent);
+const names={all:'全課題',quotation:'引用',correction:'訂正',negation:'否定',reference:'指示対象'};
+const verdicts={correct:'正答',wrong_choice:'選択誤り',invalid_eos:'形式不正 · EOS',length:'形式不正 · 上限'};
+const e=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pct=(x,n=1)=>(100*x).toFixed(n)+'%', prob=x=>x<.00001?'&lt;0.001%':x>.99999?'&gt;99.999%':pct(x,2);
+const table=(header,rows)=>'<table><thead><tr>'+header.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const bar=(v,i)=>'<div class="track"><i style="width:'+100*v+'%;background:var(--'+(i?'purple':'teal')+')"></i></div>';
+let letters='AB',selected=[];
+$('task').innerHTML=Object.entries(names).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
+function render(){
+ const task=$('task').value,m=$('metric').value,[a,b]=letters,rev=b+a;
+ const f=S.effects[task], stats=S.arrangements[task][letters], main=f[letters].main;
+ const digits=m==='stop'?2:1, unit=m==='stop'?'':' pt', scale=m==='stop'?1:100;
+ const fmt=x=>m==='stop'?x.toFixed(2):pct(x), sign=x=>(x>0?'+':'')+(scale*x).toFixed(digits);
+ const range=m==='stop'?Math.max(1,...['letter','row','mention'].map(k=>Math.abs(main[k][m].difference)))*1.1:1;
+ $('effects').innerHTML=[['letter','文字　'+b+' − '+a],['row','候補の行　下段 − 上段'],['mention','指示の順　後 − 先']].map(([k,t])=>{
+   const z=main[k][m],d=z.difference,w=50*Math.abs(d)/range;
+   return '<div class="card"><h3>'+t+'</h3><strong>'+sign(d)+'<small>'+unit+'</small></strong><div class="track diverge"><i style="left:'+(d<0?50-w:50)+'%;width:'+w+'%;background:var(--'+(d<0?'purple':'teal')+')"></i></div><small>'+fmt(z.plus)+' − '+fmt(z.minus)+'　/　95%区間 '+z.ci95.map(sign).join(' ～ ')+'</small></div>';
+ }).join('');
+ $('explain').textContent=f.n_items+'問。ほかの条件を均等に含めた平均差。各区間は課題内で問題ごとに2,000回復元抽出したもの。'+(m==='immediate'?'終了トークンが次の最大 logit だったかを数えた。':m==='p_eos'?'2つの終了トークンの確率を足して平均した。':'終了と継続の対数オッズで比較した。');
+ $('guide').textContent='各行で同一入力に '+a+' と '+b+' をそれぞれ置き、直後の終了を比べる。候補の行は上から、指示は文中の順に読む。';
+ const grid=[],natural=[];
+ for(const d of [letters,rev])for(const i of [letters,rev]){
+    const cell=stats[d+'_'+i],first=d.split('').join(' → '),second=i.split('').join(' → ');
+    const values=[0,0];
+    let count=0;
+    for(const id of Object.keys(items))if(task==='all'||id.startsWith(task+'-')){
+      for(const binding of ['0','1'])for(const word of ['short','long']){
+        const r=items[id][letters+binding+word][d+'_'+i];count++;
+        for(let j=0;j<2;j++)values[j]+=Number(r[m+'_'+(j+1)]);
+      }
+    }
+    if(count!==cell.n||Math.abs((values[1]-values[0])/count-cell.gap[m])>1e-8||!values.every(Number.isFinite))throw Error('Cell data mismatch');
+    const cells=values.map((v,j)=>fmt(v/count)+(m==='stop'?'':bar(v/count,j)));
+    grid.push([first,second,count,...cells,'<b>'+sign(cell.gap[m])+'</b>',cell.first_only,cell.second_only]);
+    natural.push([first,second,cell.n,cell.preferred_correct,cell.natural_start,cell.correct,cell.wrong_choice,cell.length+cell.invalid_eos]);
+ }
+ $('matrix').innerHTML=table(['候補の行','指示の順','件数',a+' 後',b+' 後',b+' − '+a+unit,a+' だけ終了',b+' だけ終了'],grid);
+ $('natural').innerHTML=table(['候補の行','指示の順','件数','正解側優位','指定文字で開始','正答','選択誤り','形式不正'],natural);
+ $('cellNote').textContent='右端の2列は片方だけが即時終了した件数。確率・対数オッズの表示中も、この2列は実際の最大 logit で判定している。';
+ const singles=[];
+ for (const c of [a,b]) for (const [k,name] of [['row_by_letter','選択肢の行'],['mention_by_letter','回答指示の順']]) {
+   const z=f[letters][k][c][m];
+   singles.push([c+' 後',name,fmt(z.minus),fmt(z.plus),'<b class="'+(z.difference<0?'err':'one')+'">'+sign(z.difference)+'</b>',z.ci95.map(sign).join(' ～ ')]);
+ }
+ $('conditional').innerHTML=table(['文字','入れ替えるもの','先','後','後 − 先'+unit,'95% 区間'],singles);
+ const item=$('item').value,bind=$('binding').value||'0';
+ selected=Object.keys(items).filter(id=>task==='all'||id.startsWith(task+'-')).sort();
+ $('item').innerHTML=selected.map(id=>'<option value="'+id+'">'+names[id.split('-')[0]]+' '+id.split('-')[1]+'</option>').join('');
+ if(selected.includes(item))$('item').value=item;
+ $('binding').innerHTML=[a,b].map((c,i)=>'<option value="'+i+'">正解を '+c+' に割り当てる</option>').join('');$('binding').value=bind;
+ $('footer').textContent='Qwen3-1.7B　/　FP32　/　Furnace　/　内部活性の編集なし。画面は保存した例の切り替えのみ。実行 ID　'+S.run_id;
+ draw();
+}
+function draw(){
+ const cells=items[$('item').value][letters+$('binding').value+$('word').value];
+ const source=cells[letters+'_'+letters], t=source.prompt.split('\n'),rev=letters[1]+letters[0];
+ $('prompt').innerHTML='<p>'+e(t[0])+'</p><p>'+e(t[1])+'</p><div class="flex"><b>'+e(t[2])+'　 '+e(t[3])+'</b><b>正解 '+e(source.target)+'</b></div>';
+ let html='';
+ for(const d of [letters,rev])for(const i of [letters,rev]){
+    const r=cells[d+'_'+i],parts=r.prompt.split('\n');
+    const traces=[1,2].map(j=>{
+       const k=letters[j-1],s=r['immediate_'+j];
+       return '<div class="flex" style="margin:9px 0 4px"><b class="'+(j===1?'one':'two')+'">'+k+' 後の終了確率</b><span>'+prob(r['p_eos_'+j])+'　'+(s?'終了':'継続')+'</span></div>'+bar(r['p_eos_'+j],j-1);
+    }).join('');
+    const detail=[1,2].map(j=>'<p><b>'+letters[j-1]+' を置いた後</b>　<code>'+e(r['output_text_'+j])+'</code>　<small>'+e(r['finish_reason_'+j])+'</small></p>').join('');
+    html+='<div class="frame"><div class="top flex"><span>候補　'+d.split('').join(' → ')+'</span><span>指示　'+i.split('').join(' → ')+'</span></div><p>'+e(parts[2])+'<br>'+e(parts[3])+'<br>'+e(parts[4])+'</p><div class="output"><div class="flex"><small>自然生成</small><b class="'+(r.outcome==='correct'?'one':'err')+'">'+verdicts[r.outcome]+'</b></div><pre>'+e(r.output_text||'∅')+'</pre><small>開始確率 '+prob(r.q)+'　'+letters[0]+' − '+letters[1]+' の logit 差 '+r.d.toFixed(2)+'</small></div>'+traces+'<details><summary>強制した両分岐の全文</summary>'+detail+'<small class="mono">'+e(r.case_id)+'</small></details></div>';
+ }
+ $('frames').innerHTML=html;
+}
+for(const id of ['task','metric'])$(id).onchange=render;
+for(const id of ['word','binding','item'])$(id).onchange=draw;
+for(const key of ['ab','cd'])$(key).onclick=()=>{letters=key.toUpperCase();for(const id of ['ab','cd']){const on=key===id;$(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',String(on))}render()};
+function step(n){$('item').selectedIndex=($('item').selectedIndex+selected.length+n)%selected.length;draw()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+render();
+</script></body></html>
