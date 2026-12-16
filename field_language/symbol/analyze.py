@@ -9,7 +9,7 @@ from time import perf_counter
 from ..files import check, read, sha, write, load_rows, rows
 from ..position.analyze import opened, case_axes, behavior
 from ..position.design import ALPHABETS, SEED, TASKS
-from .design import BASELINE, BASE_RUN, COUNT, INSTRUCTION, design
+from .design import INSTRUCTION, design
 from .effects import effects
 from .prepare import generate
 
@@ -121,36 +121,39 @@ def summarize(groups):
     return dict(effects=fx, behavior=by_task)
 
 
-def analyze(root, baseline, out):
+def compare(root, baseline, out, *, protocol, cohort, join, report):
+    """Check all sealed inputs and the historical analysis before matching any responses."""
+    plan = protocol()
+    count = plan["n"]
     start = perf_counter()
     out.mkdir(parents=True, exist_ok=False)
     try:
-        if sha(baseline / "complete.json") != BASELINE:
+        if sha(baseline / "complete.json") != plan["baseline_complete"]:
             raise ValueError("unexpected comparison run")
         check(baseline, read(baseline / "complete.json")["files"])
-        if read(baseline / "summary.json")["run_id"] != BASE_RUN:
+        if read(baseline / "summary.json")["run_id"] != plan["baseline_run"]:
             raise ValueError("comparison run ID drift")
-        manifest, done, stream = opened(root, protocol=design, cohort=generate)
+        manifest, done, stream = opened(root, protocol=protocol, cohort=cohort)
         records, arms = [], []
         for i, parts in enumerate(stream):
             row, both = case_axes(i, manifest, *parts)
             records.append(row)
             arms.extend(both)
         if (
-            len(records) != COUNT
-            or len(arms) != 2 * COUNT
+            len(records) != count
+            or len(arms) != 2 * count
             or any(a["mention"] is not None for a in arms)
             or sum(a["natural_start"] for a in arms) != done["matched_natural"]
         ):
             raise ValueError("invalid branch records")
-        groups = match(records, load_rows(baseline / "cases.jsonl"))
-        result = summarize(groups)
+        groups = join(records, baseline)
+        result = report(groups)
         result.update(
-            stage="v0.1b.1",
+            stage=plan["stage"],
             run_id=manifest["run_id"],
             runtime_sha256=sha(root / "runtime/complete.json"),
-            baseline_run=BASE_RUN,
-            baseline_complete=BASELINE,
+            baseline_run=plan["baseline_run"],
+            baseline_complete=plan["baseline_complete"],
             observation=done,
         )
         rows(out / "matched.jsonl", groups)
@@ -172,6 +175,18 @@ def analyze(root, baseline, out):
     except Exception as exc:
         write(out / "failure.json", dict(error=type(exc).__name__, message=str(exc)))
         raise
+
+
+def analyze(root, baseline, out):
+    compare(
+        root,
+        baseline,
+        out,
+        protocol=design,
+        cohort=generate,
+        join=lambda records, path: match(records, load_rows(path / "cases.jsonl")),
+        report=summarize,
+    )
 
 
 if __name__ == "__main__":
