@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>記号を1文字だけで答えてください。 ｜ sr-field-language v0.1b.1</title>
+<style>
+:root{--ink:#172e37;--paper:#f5f4ed;--line:#cbd6d1;--teal:#007968;--purple:#68539e;--muted:#54676c;--orange:#a74914}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1120px;padding:24px 32px 58px;margin:auto}
+header,.flex,.key,.filters{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}header{font:650 13px ui-monospace,monospace;letter-spacing:.07em;padding-bottom:13px;border-bottom:2px solid var(--ink)}
+header i{display:inline-block;width:11px;height:11px;background:var(--teal);border-radius:50%;box-shadow:8px 0 var(--paper),10px 0 var(--purple);margin-right:15px}
+h1{font:650 clamp(25px,4.2vw,44px)/1.45 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:-.04em;margin:24px 0 7px}h2{font-size:21px;margin:0}p{margin:7px 0 12px}small,.note,footer{font-size:13px;color:var(--muted)}
+section,footer{margin-top:24px;padding-top:20px;border-top:1px solid #aebfb7}
+select,button{padding:8px 11px;font:inherit;font-size:14px;color:var(--ink);background:white;border:1px solid #adc0bb;border-radius:8px;cursor:pointer;max-width:100%}button.active{background:var(--ink);color:#fff;border-color:var(--ink)}button:focus-visible,select:focus-visible,button:hover{outline:2px solid #03776355;outline-offset:1px}
+.filters{justify-content:flex-start}.actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cards,.four{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 10px}.card,.frame,.prompt{border-radius:12px;border:1px solid var(--line);background:#fff;padding:16px 18px}.card strong{display:block;font:650 clamp(24px,3vw,34px)/1.35 ui-monospace,monospace;margin:7px 0 1px}.card strong small{font-size:15px;font-weight:450}.card h3{margin:0;font-size:15px;font-weight:600}.track{height:8px;background:#e6ebe7;position:relative;border-radius:6px;overflow:hidden}.track i{display:block;position:absolute;top:0;bottom:0;background:var(--teal);border-radius:6px}.diverge{margin:12px 0}.diverge:after{content:'';position:absolute;height:100%;left:50%;width:1px;background:var(--ink)}
+.scroll{overflow-x:auto;margin:8px 0}table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;white-space:nowrap}td,th{padding:9px 10px;border-bottom:1px solid var(--line)}th{font-weight:550;font-size:13px;color:var(--muted)}td:first-child,th:first-child{text-align:left;padding-left:1px}td:last-child,th:last-child{padding-right:1px}.mono,code{font-family:ui-monospace,monospace}
+td .track{min-width:100px;width:100%;margin-top:4px;height:5px}.one{color:var(--teal)}.two{color:var(--purple)}.err{color:var(--orange)}
+.prompt{margin-top:12px;background:#e3ede8}.prompt p{margin:2px 0;font-size:16px;font-weight:550}.prompt .flex{margin-top:6px}
+.four{grid-template-columns:1fr 1fr}.frame{min-width:0}.frame .top{font-size:14px;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:8px}.output{background:#f0f3f0;padding:10px 13px;margin:12px 0;border-radius:8px}
+pre{margin:3px 0;font:600 16px/1.45 system-ui,sans-serif;overflow-wrap:anywhere;white-space:pre-wrap}details{margin-top:12px}summary{cursor:pointer;color:var(--teal);font-size:14px}code{white-space:pre-wrap;overflow-wrap:anywhere}footer{overflow-wrap:anywhere}
+@media(max-width:750px){main{padding:16px 14px 40px}header{font-size:11px}.cards,.four{grid-template-columns:1fr;gap:9px}.card,.frame,.prompt{padding:12px 14px}.card strong{font-size:24px;margin-top:2px}.card .diverge{margin:6px 0}.card h3{font-size:14px}.card>small:last-child{display:block}.note,small,footer{font-size:12px}h1{font-size:clamp(22px,6.2vw,30px)}h2{font-size:19px}.filters{gap:7px}select,button{font-size:13px;padding:7px 10px}td .track{min-width:70px}}
+ .focus{border:2px solid var(--teal);background:#f6fffb}.label{letter-spacing:.04em;font-size:13px;font-weight:650;color:var(--muted)}
+.frame .cue{min-height:3.5em;margin:8px 0;font-weight:550}.card strong{font-family:ui-monospace,monospace}.track{margin:8px 0}.lane{margin-top:13px}.nav{justify-content:flex-start}.mini{font-size:13px}
+#example{color:var(--purple);font-weight:550}#hint{padding:9px 14px;border-left:3px solid var(--teal);background:#e8efe9}
+@media(min-width:751px) and (max-width:900px){.frame{padding:12px}.frame .cue{min-height:5em}}@media(max-width:750px){.frame .cue{min-height:0}.card strong{font-size:23px}}</style></head>
+<body><main>
+<header><span><i></i>SR FIELD LANGUAGE</span><span>FURNACE　/　v0.1b.1</span></header>
+<h1>記号を1文字だけで答えてください。</h1>
+<p>最後の指示から候補の文字を外す。本文・問い・選択肢が同じ1,024組で、何を選び、どの記号で始め、そこで止まるかを追う。</p>
+<div class="flex"><div class="actions"><button id="ab" class="active" aria-pressed="true">A / B</button><button id="cd" aria-pressed="false">C / D</button><select id="task" aria-label="課題"></select></div><small id="count"></small></div>
+<div class="cards" id="effects"></div>
+<p class="note">大きな数値は「記号を1文字だけ」の結果。比較先は、候補の記号を明記した正順・逆順の平均。完了は両候補を別々に置いた後の即時終了率、選好と開始は自然な生成の指標。</p>
+<section><h2>下段の文字で止まりやすいか</h2>
+<div id="rowtable" class="scroll"></div><p class="note" id="hint"></p></section>
+<section><h2>自然生成での選択と完了</h2><div class="scroll" id="natural"></div>
+<p class="note">「指定外」は回答が A〜D で始まり、その文字が当該2候補に含まれない件数。形式不正の内数で、正答には含めない。8トークン打ち切りも形式不正に含む。</p></section>
+<section><div class="flex"><h2>同じ問題を3つの指示で比べる</h2><button id="example">C/D に B と答えた例を見る</button></div>
+<p class="note">上の文字組と課題を引き継ぐ。以下の操作で一問ずつ表示を切り替えられる。</p>
+<div class="filters"><button id="prev" aria-label="前の問題">←</button><select id="item" aria-label="問題番号"></select><button id="next" aria-label="次の問題">→</button>
+<select id="word" aria-label="質問末尾"><option value="short">短い問い</option><option value="long">長い問い</option></select>
+<select id="binding" aria-label="正解文字"></select><select id="display" aria-label="表示順"></select></div>
+<div id="prompt" class="prompt"></div><div class="cards" id="frames"></div>
+<p class="note">各入力で最初の文字を固定したときの終了確率を2本のバーで示す。確率は終了トークンの確率和。「終了」「継続」の判定は次のトークンの最大 logit に従う。</p></section>
+<section><h2>正答を得た例と失った例</h2><div id="flows" class="scroll"></div>
+<p class="note">それぞれの指示から「記号を1文字だけ」に替えたときの変化。同じ新しい回答を2回比較しているため、2行を合算しない。選好反転は先頭の候補間で logit の優劣が逆転した件数。</p></section>
+<footer id="footer"></footer><noscript>表示には JavaScript を有効にしてください。外部通信は不要です。</noscript>
+</main><script type="application/json" id="payload">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {items,summary:S}=JSON.parse($('payload').textContent);
+const names={all:'全課題',quotation:'引用',correction:'訂正',negation:'否定',reference:'指示対象'};
+const verdicts={correct:'正答',wrong_choice:'選択誤り',invalid_eos:'形式不正 · EOS',length:'形式不正 · 上限'};
+const e=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pct=(x,n=1)=>(100*x).toFixed(n)+'%', prob=x=>x<.00001?'&lt;0.001%':x>.99999?'&gt;99.999%':pct(x,2);
+const sign=x=>(x>0?'+':'')+(100*x).toFixed(1),interval=x=>x.map(sign).join(' ～ ');
+const table=(header,rows)=>'<table><thead><tr>'+header.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const bar=(v,i)=>'<div class="track"><i style="width:'+100*v+'%;background:var(--'+(i?'purple':'teal')+')"></i></div>';
+let letters='AB',selected=[];
+$('task').innerHTML=Object.entries(names).map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');
+const order=['forward','none','reverse'];
+function choose(id,options,defaultIndex){
+ const n=$(id).selectedIndex;
+ $(id).innerHTML=options.map((v,i)=>'<option value="'+i+'">'+v+'</option>').join('');
+ $(id).selectedIndex=n===-1?defaultIndex:n;
+}
+function render(){
+ const task=$('task').value,f=S.effects[task][letters],b=S.behavior[task][letters],rev=letters[1]+letters[0];
+ for(const a of ['ab','cd']){const on=letters===a.toUpperCase();$(a).classList.toggle('active',on);$(a).setAttribute('aria-pressed',String(on))}
+ const label={forward:letters.split('').join(' または '),none:'記号を1文字だけ',reverse:rev.split('').join(' または ')};
+ $('count').textContent=S.effects[task].n_items+'問　/　各指示 '+b.conditions.none.total.n+'入力';
+ $('effects').innerHTML=[['01　正解側の logit が優位',f.natural.preferred_correct],['02　指定文字で開始',f.natural.starts],['03　指定文字の直後に終了',f.forced.mean.immediate]].map(([t,v])=>
+ '<div class="card"><h3>'+t+'</h3><strong>'+pct(v.none)+'</strong>'+bar(v.none,0)+'<small>明記時 '+pct(v.balanced)+'　/　変化 '+sign(v.none_minus_balanced)+' pt</small></div>').join('');
+ const rows=[],natural=[],flows=[],gap=f.forced.row.immediate;
+ for(const k of order){
+  const t=b.conditions[k].total, n=t.n, near=b.conditions[k].display;
+  const upper=near[letters].stops[0]+near[rev].stops[1],lower=near[letters].stops[1]+near[rev].stops[0];
+  const off=rev==='DC'?(t.first.A||0)+(t.first.B||0):(t.first.C||0)+(t.first.D||0);
+  if(Math.abs((lower-upper)/n-gap[k])>1e-8)throw Error('Row mismatch');
+  const title=k==='none'?'<b class="one">'+label[k]+'</b>':label[k];
+  rows.push([title,pct(upper/n),pct(lower/n),'<b>'+sign(gap[k])+'</b>',interval(gap.ci95[k])]);
+  natural.push([title,n,t.natural_start,t.valid,t.correct,t.wrong_choice,n-t.valid,off]);
+  if(k!=='none'){const v=b.transitions[k];flows.push([label[k],v.gained_correct,v.lost_correct,v.gained_valid,v.lost_valid,v.changed_preference])}
+ }
+ $('rowtable').innerHTML=table(['指示','上段で終了','下段で終了','下段 − 上段（pt）','95% 区間'],rows);
+ $('hint').textContent='下段と上段の差は、明記時平均 '+sign(gap.balanced)+' pt から '+sign(gap.none)+' pt へ。変化 '+sign(gap.none_minus_balanced)+' pt（95%区間 '+interval(gap.ci95.none_minus_balanced)+'）。課題内で問ごとに2,000回復元抽出した。';
+ $('natural').innerHTML=table(['指示','件数','指定文字で開始','有効回答','正答','選択誤り','形式不正','うち指定外'],natural);
+ $('flows').innerHTML=table(['元の指示','正答に変化','正答を喪失','有効に変化','有効を喪失','選好反転'],flows);
+ const item=$('item').value;
+ selected=Object.keys(items).filter(id=>task==='all'||id.startsWith(task+'-')).sort();
+ $('item').innerHTML=selected.map(id=>'<option value="'+id+'">'+names[id.split('-')[0]]+' '+id.split('-')[1]+'</option>').join('');
+ if(selected.includes(item))$('item').value=item;
+ choose('binding',letters.split('').map(c=>'正解 '+c),0);
+ choose('display',[letters,rev].map(v=>'行順 '+v.split('').join(' → ')),1);
+ $('footer').textContent='Qwen3-1.7B　/　FP32　/　Furnace　/　同じ64問を用いた探索的な比較。内部活性の編集なし。実行 ID　'+S.run_id;
+ draw();
+}
+function draw(){
+ const key=[letters,$('word').value,$('binding').value,$('display').value].join('|');
+ const {stem:t,target,conditions}=items[$('item').value][key];
+ $('prompt').innerHTML='<p>'+e(t[0])+'</p><p>'+e(t[1])+'</p><div class="flex"><b>'+e(t[2])+'<br>'+e(t[3])+'</b><b>正解 '+e(target)+'</b></div>';
+ $('frames').innerHTML=order.map(k=>{
+  const r=conditions[k],title={forward:'正順で明記',none:'記号を再掲しない',reverse:'逆順で明記'}[k];
+  const traces=[1,2].map(j=>'<div class="flex mini lane"><b class="'+(j===1?'one':'two')+'">'+letters[j-1]+' 後の終了</b><span>'+prob(r['p_eos_'+j])+'　'+(r['immediate_'+j]?'終了':'継続')+'</span></div>'+bar(r['p_eos_'+j],j-1)).join('');
+  const details=[1,2].map(j=>'<p><b>'+letters[j-1]+' を置いた後</b>　<code>'+e(r['output_text_'+j])+'</code>　<small>'+e(r['finish_reason_'+j])+'</small></p>').join('');
+  return '<div class="frame '+(k==='none'?'focus':'')+'"><div class="label">'+title+'</div><p class="cue">'+e(r.instruction)+'</p><div class="output"><div class="flex"><small>自然回答</small><b class="'+(r.outcome==='correct'?'one':'err')+'">'+verdicts[r.outcome]+'</b></div><pre>'+e(r.output_text||'∅')+'</pre></div><small>開始確率 '+prob(r.q)+'　'+letters[0]+'−'+letters[1]+'　'+r.d.toFixed(2)+'</small>'+traces+'<details><summary>強制した両分岐の全文</summary>'+details+'<small class="mono">'+e(r.case_id)+'</small></details></div>';
+ }).join('');
+}
+$('example').onclick=()=>{letters='CD';$('task').value='negation';render();$('item').value='negation-08';$('word').value='short';$('binding').value='1';$('display').value='0';draw()};
+for(const id of ['word','binding','item','display'])$(id).onchange=draw;
+for(const c of ['ab','cd'])$(c).onclick=()=>{letters=c.toUpperCase();render()};
+$('task').onchange=render;
+function step(n){$('item').selectedIndex=($('item').selectedIndex+selected.length+n)%selected.length;draw()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+render();
+</script></body></html>
