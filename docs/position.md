@@ -32,11 +32,15 @@
 ./scripts/furnace_position.sh --dispatch
 ```
 
-保存された配列からオフラインの集計だけをやり直す場合は、Furnace 上で同じソースと環境から実行する。出力先には未使用の名前を指定する。
+保存された配列から集計をやり直す場合は、その観測に対応するソースと環境を使う。掲載結果の観測は `1f6814e`、集計は **`3dae62b`**。前者には集計モジュールがまだなく、現在の HEAD では観測コードのハッシュが異なる。照合を維持したまま、以下のように集計時点のソースだけを一時ディレクトリに展開できる。JOB は当時のジョブの絶対パス。出力先には未使用の名前を指定する。
 
 ```bash
-OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m field_language.position.analyze "$JOB/run" "$JOB/replay"
+src=$(mktemp -d)
+git archive 3dae62b | tar -xf - -C "$src"
+(cd "$src" && OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m field_language.position.analyze "$JOB/run" "$JOB/replay-new")
 ```
+
+Git の履歴がない計算機では、同じコミットの保存済みソースを使う。新たに観測する場合は、その観測から集計まで同じコミットを使う。公開表の検算だけなら現行の HEAD で [4指示の公開データ](../results/2026-12-16-cues/) を使える。
 
 手元に戻した集計から、標準ライブラリで閲覧画面を作れる。補助スクリプトは指示順だけを入れ替えた自然回答の遷移を比較する。これは観測後の探索的な内訳。
 

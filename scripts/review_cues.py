@@ -7,6 +7,8 @@ from math import isclose
 from pathlib import Path
 import shutil
 
+from scipy.special import expit
+
 from field_language.files import check, dumps, load_rows, read, sha, write
 from field_language.position.analyze import outcome, verify_trace
 from field_language.position.prepare import generate as named
@@ -81,6 +83,13 @@ def reconstruct(cohort, data, receipt):
         verify_trace(row, row["first_id"], eos)
         tokens = receipt["tokens"]
         raw = next((letter for letter, idx in tokens.items() if idx == row["first_id"]), "other")
+        if len(row["generated_ids"]) == 1 and raw in tokens and row["output_text"] != raw:
+            raise ValueError("single token and decoded letter disagree")
+        for i in (1, 2):
+            if not isclose(
+                expit(row[f"stop_{i}"]), row[f"p_eos_{i}"], rel_tol=1e-12, abs_tol=1e-15
+            ):
+                raise ValueError("inconsistent EOS log odds and probability")
         row.update(
             key,
             prompt=case["messages"][0]["content"],

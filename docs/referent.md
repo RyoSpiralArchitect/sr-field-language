@@ -22,7 +22,7 @@
 ./scripts/furnace_referent.sh --dispatch
 ```
 
-測定済みのファイルがある場合は、JOB にこの回、OLD に v0.1b.1 のジョブの絶対パスを設定し、未使用の出力先へ集計する。観測中は別の場所に置いた正解キーを照合に使うため、観測が完了してから実行する。
+測定済みのファイルがある場合は、JOB にこの回、OLD に v0.1b.1 のジョブの絶対パスを設定し、未使用の出力先へ集計する。[掲載結果](../results/2026-12-16-cues/) の観測と集計には `e9fef6f` を使った。観測中は別の場所に置いた正解キーを照合に使うため、観測が完了してから実行する。
 
 ```bash
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m field_language.referent.analyze "$JOB/run" "$OLD/analysis" "$JOB/replay"
