@@ -22,6 +22,10 @@ test = ["pytest>=8,<10"]
 [project.scripts]
 field-language = "field_language.cli:main"
 
+[tool.setuptools.packages.find]
+include = ["field_language", "field_language.*"]
+namespaces = false
+
 [tool.setuptools.package-data]
 field_language = ["contract.json"]
 

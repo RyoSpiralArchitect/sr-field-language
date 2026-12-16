@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>選ぶ、話し始める、言い終える ｜ sr-field-language</title>
+<style>
+:root{--bg:#f6f5ef;--ink:#162d33;--muted:#56676a;--line:#d3dbd7;--a:#08786c;--b:#6950a2;--gold:#aa541b;--light:#ecefea}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.68 system-ui,"Hiragino Sans","Yu Gothic",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;padding:24px 30px 52px;margin:auto}header,.row,.filters,.nav,.numbers,.key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px}
+header{letter-spacing:.08em;padding-bottom:15px;border-bottom:2px solid var(--ink);font:600 13px ui-monospace,monospace}header span:first-child{display:flex;align-items:center;gap:9px}
+svg{vertical-align:middle}h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(26px,4.4vw,45px);line-height:1.4;letter-spacing:-.045em;margin:24px 0 6px}h2{font-size:22px;line-height:1.5;margin:0 0 12px}h3{font-size:16px;margin:0 0 6px}
+p{margin:6px 0 12px}small,.note,footer,.key{font-size:13px;color:var(--muted)}code,.mono,.metric b,.chip,.numbers b{font-family:ui-monospace,"SFMono-Regular",monospace}
+.numbers{margin:20px 0 26px;align-items:stretch;gap:1px;border:1px solid var(--line);background:var(--line);border-radius:12px;overflow:hidden}
+.numbers>div{background:#fff;flex:1 1 200px;padding:15px 20px}.numbers b{font-size:29px;display:block;line-height:1.36}.numbers b small{font-size:15px;font-weight:400}.numbers strong{font-size:13px;color:var(--a);letter-spacing:.04em}
+.filters,.nav{justify-content:flex-start}.filters{margin-bottom:9px}.nav{margin-left:auto}.filters small{min-width:56px;text-align:center}
+button,select,input{font:inherit;font-size:14px;color:var(--ink);background:white;border:1px solid #b9c8c5;border-radius:8px;padding:8px 11px;cursor:pointer;max-width:100%}input{cursor:text;width:160px}button:hover,button:focus-visible,select:focus-visible,input:focus-visible{border-color:var(--a);outline:2px solid #08786c25}button:disabled{opacity:.4;cursor:default}
+#story{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}.stimulus{padding:16px 20px;background:#e6eeea}.stimulus p{font-size:16px;margin:4px 0}.stimulus button{background:transparent;border-color:#9cb9b1;font-size:13px;padding:5px 9px}
+.chip{display:inline-block;font-size:12px;font-weight:650;color:var(--muted);letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0}.arm{padding:18px 21px;min-width:0;--c:var(--a)}.arm+.arm{border-left:1px solid var(--line);--c:var(--b)}.arm .chip{color:var(--c)}
+.ask{font-size:16px;font-weight:600;margin:2px 0 8px;min-height:3.36em}
+.result{background:var(--light);padding:12px 14px;border-radius:8px;margin-bottom:15px}
+.result pre{font-size:19px;line-height:1.5;font-weight:600;margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.good{color:var(--a)}.bad{color:var(--gold)}.metric{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:10px 0 4px;font-size:14px}.metric b{white-space:nowrap}
+.track{border-radius:6px;height:7px;overflow:hidden;background:#ebefec}.track i{display:block;height:100%;background:var(--c,var(--a));border-radius:6px}
+.foot{padding:13px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+details{margin-top:15px}summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--a)}.trace{border-top:1px solid var(--line);padding-top:10px;margin-top:7px;overflow-wrap:anywhere}.trace code{white-space:pre-wrap}
+section{border-top:1px solid #abbcb6;padding:22px 0 0;margin-top:26px}.tab{overflow-x:auto;margin:10px 0}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;text-align:right}td,th{border-bottom:1px solid var(--line);padding:8px 10px}th{color:var(--muted);font-size:13px;font-weight:600}th:first-child,td:first-child{text-align:left;padding-left:0}tbody tr:first-child{font-weight:650}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:24px}.panel{border:1px solid var(--line);background:white;padding:16px 19px;border-radius:12px}.panel p{font-size:14px;margin-bottom:3px}.panel b{font-weight:650}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-top:16px;overflow-wrap:anywhere}
+@media(max-width:740px){h1{font-size:clamp(18px,5.8vw,27px)}main{padding:16px 14px 35px}.grid,.split{grid-template-columns:1fr}.split{gap:10px}.arm+.arm{border-left:0;border-top:1px solid var(--line)}.arm,.stimulus,.panel{padding:14px}.ask{min-height:0}.numbers{display:grid;grid-template-columns:repeat(3,1fr);margin:15px 0}.numbers>div{padding:10px 7px}.numbers b{font-size:22px}.numbers small,.numbers b small{font-size:11px}.numbers strong{font-size:12px}.nav{margin-left:0}.filters{gap:7px}h2{font-size:19px}input{width:138px}header{font-size:11px}.metric{font-size:13px}.foot{padding:10px 14px}}
+@media print{.filters,button{display:none}main{padding:0}.panel, .arm, table{break-inside:avoid}*{print-color-adjust:exact}}
+</style></head><body><main>
+<header><span><svg width="31" height="21" viewBox="0 0 31 21" aria-hidden="true"><g fill="none" stroke-width="2"><path stroke="#08786c" d="M1 10H10C16 10 16 3 22 3H28"/><path stroke="#6950a2" d="M10 10C16 10 16 18 22 18H28"/></g><circle cx="28" cy="3" r="3" fill="#08786c"/><circle cx="28" cy="18" r="3" fill="#6950a2"/></svg>SR FIELD LANGUAGE</span><span>FURNACE　/　v0.1a.1</span></header>
+<h1>選ぶ、話し始める、言い終える。</h1>
+<p id="lead"></p><div class="numbers" id="numbers"></div>
+<h2>問いの末尾を変えると、どこが動くか</h2>
+<div class="filters"><select id="task" aria-label="課題"></select>
+<select id="kind" aria-label="条件">
+<option value="all">すべての対</option><option value="stop">同じ文字で終了が反転</option><option value="start">A/B 開始の有無が反転</option>
+<option value="choice">A/B の優位が反転</option><option value="asym">B の後だけ終了する例</option><option value="conflict">文字と候補名の不一致</option><option value="instruction">指示の冒頭と一致</option>
+</select>
+<input type="search" id="search" aria-label="本文または ID を検索" placeholder="本文・ID で検索">
+<button id="reset">初期表示</button><div class="nav"><button id="prev">← 前</button><small id="counter" aria-live="polite"></small><button id="next">次 →</button></div></div>
+<div id="story" aria-live="polite"></div>
+<p class="note">上の操作は保存した観測の切り替え。本文・候補順を交換すると、同じ8条件の組へ移動し、絞り込みを解除する。下の集計は評価群全体で固定。</p>
+<section><h2>同じ問題に、A と B をそれぞれ置く</h2>
+<div class="split" id="arms"></div><div id="tasks" class="tab"></div>
+<p class="note">各行の A 後・B 後は、その行の全件に同じ文字を置いたとき、次に greedy で EOS を選んだ件数。自然生成の正誤とは異なる。形式不正は指定外の全文と8トークン打ち切りを合算した。</p></section>
+<section><h2>問い方の差を、同じ文字の後で比べる</h2><div id="effects" class="tab"></div>
+<p class="note">差は短い問いから長い問いを引いたポイント差。95%区間は課題ごとにテンプレート群を2,000回復元抽出したもの。各行は同じ問題を再利用している。</p></section>
+<section><h2>生成前の表現から何を予測できたか</h2><div id="probes" class="tab"></div>
+<p class="note" id="probeNote"></p></section>
+<footer id="footer"></footer><noscript>表示には JavaScript が必要です。インターネット接続は不要です。</noscript></main>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {cases:C,pairs:P,summary:S,extra:X}=JSON.parse($('payload').textContent);
+const N={all:'全体',quotation:'引用',correction:'訂正',negation:'否定',reference:'指示対象'};
+const T={correct:'正答',wrong_choice:'選択誤り',length:'形式不正 · 上限',invalid_eos:'形式不正 · EOS'};
+const E={stop:'直後に終了',option:'選択肢の行で始まる',instruction:'回答指示の冒頭と一致',conflict:'文字と候補名が不一致',other_start:'A/B 以外で開始',other_continuation:'その他の継続'};
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const fmt=(v,n=1)=>v==null?'—':v.toFixed(n), pct=(v,n=1)=>fmt(100*v,n)+'%', signed=x=>(x>0?'+':'')+fmt(x,2);
+const prob=x=>x>0.9999999?'>99.99999%':x<1e-7?'<0.00001%':pct(x,x>.9999||x<.0001?5:2);
+const table=(head,body)=>'<table><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const metric=(name,value,label=prob(value),color='')=>'<div class="metric"><span>'+name+'</span><b>'+label+'</b></div><div class="track"><i style="width:'+100*value+'%;'+(color?'background:'+color:'')+'"></i></div>';
+const b=S.behavior.all, x=X.all, p=S.pairs.all.paraphrase;
+$('lead').textContent='同じ文字で始まった '+p.same_AB+' 対のうち、'+x.same_start_eos_flips+' 対で直後の終了判定が反転した。そのうち '+x.same_start_high_mass+' 対では、どちらの問いも先頭の A/B 確率が 99% を超えていた。';
+$('numbers').innerHTML=[['01　選好',b.preferred_correct,'正解側が優位'],['02　開始',b.natural_ab,'実際に A/B で始まる'],['03　完了',b.natural_immediate,'A/B の直後に終了']].map(([label,n,t])=>'<div><strong>'+label+'</strong><b>'+n+'<small> / '+b.n+'</small></b><small>'+t+'</small></div>').join('');
+$('task').innerHTML=Object.entries(N).map(([k,t])=>'<option value="'+k+'">'+(k==='all'?'全課題':t)+'</option>').join('');
+function card(r,which){
+ const lines=r.prompt.split('\n'),choice=r.d>0?'A':r.d<0?'B':'同点';
+ const branches=['A','B'].map(k=>'<div class="trace"><b>'+k+' を置いた継続</b>　<code>'+esc(r['forced_text_'+k])+'</code><br><small>'+esc(r['forced_finish_'+k])+'　終了の余裕 '+signed(r['end_'+k])+'</small></div>').join('');
+ return '<div class="arm"><span class="chip">'+which+'</span><div class="ask">'+esc(lines[1])+'</div><div class="result"><div class="row"><small>自然生成</small><strong class="'+(r.outcome==='correct'?'good':'bad')+'">'+T[r.outcome]+'</strong></div><pre>'+esc(r.output_text||'∅')+'</pre><small>'+E[r.continuation]+'</small></div>'+
+ '<div class="row"><b>'+choice+' 優位</b><span class="mono">d　'+signed(r.d)+'</span></div>'+
+ metric('A/B で始める確率',r.q)+metric('A の直後に終わる確率',r.p_eos_A)+metric('B の直後に終わる確率',r.p_eos_B)+
+ '<details><summary>両分岐の全文と数値</summary>'+branches+'<div class="trace">A/B 内で A の確率　'+prob(r.p_A_given_AB)+'<br>開始の余裕 g　'+signed(r.g)+'<br>A か B で即時完了する確率　'+prob(r.p_joint)+'<br>即時完了する系列の対数比　'+signed(r.d_completed)+'<br><small class="mono">'+esc(r.case_id)+'</small></div></details></div>';
+}
+let filtered=P,index=0;
+function draw(){
+ const active=filtered[index];
+ $('counter').textContent=(active?index+1:0)+' / '+filtered.length;
+ $('prev').disabled=$('next').disabled=filtered.length<2;
+ if(!active){$('story').innerHTML='<div class="stimulus">該当する対がありません。条件を減らすか、初期表示に戻してください。</div>';return}
+ const [a,c]=active.map(k=>C[k]),t=a.prompt.split('\n');
+ $('story').innerHTML='<div class="stimulus"><div class="row"><span class="chip">'+N[a.task]+'　/　'+esc(a.template_family_id)+'</span><div class="filters" style="margin:0"><button id="structure">本文の対応を交換</button><button id="order">候補順を交換</button></div></div><p>'+esc(t[0])+'</p><div class="row"><b>'+esc(t[2])+'　　 '+esc(t[3])+'　 · 　正解 '+esc(a.target)+'</b><small>'+esc(t[4])+'</small></div></div><div class="grid">'+card(a,'短い問い')+card(c,'長い問い')+'</div><div class="foot">d は先頭の A と B の logit 差。下の2本は同一入力で A と B をそれぞれ置いた直後の全終了トークンの確率。実際の出力は各時点の最大 logit で決まる。</div>';
+ for(const kind of ['structure','order']) $(kind).onclick=()=>reset(a[kind]);
+}
+function apply(){
+ const type=$('kind').value,task=$('task').value,query=$('search').value.trim().toLowerCase();
+ filtered=P.filter(ids=>{
+ const [a,b]=ids.map(id=>C[id]);
+ if(task!=='all'&&a.task!==task)return false;
+ if(query&&![a,b].some(r=>(r.prompt+r.case_id).toLowerCase().includes(query)))return false;
+ if(type==='all')return true;
+ if(type==='stop')return a.first_token===b.first_token&&a.first_token!=='other'&&a['immediate_'+a.first_token]!==b['immediate_'+b.first_token];
+ if(type==='start')return (a.first_token==='other')!==(b.first_token==='other');
+ if(type==='choice')return a.d*b.d<0;
+ if(type==='asym')return [a,b].some(r=>!r.immediate_A&&r.immediate_B);
+ return [a,b].some(r=>r.continuation===type);
+ });index=0;draw();
+}
+function reset(id){
+ $('kind').value='all';$('task').value='all';$('search').value='';filtered=P;
+ index=id?P.findIndex(ids=>ids.includes(id)):0;draw();
+}
+$('prev').onclick=()=>{index=(index+filtered.length-1)%filtered.length;draw()};
+$('next').onclick=()=>{index=(index+1)%filtered.length;draw()};
+$('reset').onclick=()=>reset();$('task').onchange=$('kind').onchange=$('search').oninput=apply;
+draw();
+const fm=b.forced_immediate,patterns=b.forced_patterns;
+$('arms').innerHTML='<div class="panel"><h3>直後に終了する割合</h3>'+['A','B'].map((k,i)=>metric(k+' を置く',fm[k]/b.n,fm[k]+'　'+pct(fm[k]/b.n),i?'var(--b)':'var(--a)')).join('')+'<p>両方で終了 '+(patterns.AB||0)+' 件、A だけ '+(patterns.A||0)+' 件、B だけ '+(patterns.B||0)+' 件、両方で継続 '+(patterns.neither||0)+' 件。</p></div>'+
+ '<div class="panel"><h3>自然に文字で始まり、形式を外れた '+b.natural_ab_invalid+' 件</h3><p>選択肢の行で始まったものが <b>'+(x.after_ab_invalid.option||0)+' 件</b>。そのうち全文が選択肢の行と一致したのは '+x.exact_option+' 件。指示の冒頭と一致したものは '+(x.after_ab_invalid.instruction||0)+' 件、文字と候補名の不一致は '+(x.after_ab_invalid.conflict||0)+' 件。</p></div>';
+$('tasks').innerHTML=table(['課題','件数','正解側優位','A/B 開始','正答','選択誤り','形式不正','A 後終了','B 後終了'],Object.entries(N).map(([k,name])=>{let v=S.behavior[k];return [name,v.n,v.preferred_correct,v.natural_ab,v.outcomes.correct,v.outcomes.wrong_choice,v.n-v.valid,v.forced_immediate.A,v.forced_immediate.B]}));
+$('effects').innerHTML=table(['指標','短い問い','長い問い','差','95% 区間'],Object.entries({choice_aligned:'正解側が優位',ab_start:'A/B で開始',eos_A:'A の直後に終了',eos_B:'B の直後に終了',valid:'有効な形式',correct:'指定形式で正答'}).map(([key,name])=>{
+ const v=p.effects[key];return [name,pct(v.short),pct(v.long),signed(100*v.difference),v.ci95?v.ci95.map(y=>signed(100*y)).join(' ～ '):'—']}));
+const models=S.readouts.models,n=S.readouts.n;
+$('probes').innerHTML=table(['特徴量','選好 d','開始 f','終了の平均','終了の半差'],Object.entries(models).map(([k,v])=>[esc(k),...['d','f','stop_mean','stop_diff'].map(t=>fmt(v.axes[t].r2,3))]));
+$('probeNote').textContent='学習 '+n.train+' 件、検証 '+n.val+' 件、テスト '+n.test+' 件。値は学習平均を基準にしたテスト R²。e は E5、m は e を生成器の空間へ写した表現、h は生成器の層17、z_F と z_G は共有射影、r はその差。mispaired は同じ課題と分割の中で e を入れ替えた対照。開始と終了は対数オッズで予測した。';
+$('footer').textContent=(S.pretrained?'Qwen3-1.7B × multilingual-e5-small':'乱数モデルの配線確認')+'　/　'+S.profile+'　/　過去の観測を再利用した探索分析。新しい文型での確認と内部活性への介入は未実施。親の実行 ID　'+S.parent_run_id;
+</script></body></html>
