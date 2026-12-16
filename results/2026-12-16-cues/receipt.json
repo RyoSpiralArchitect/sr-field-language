@@ -1,0 +1,19 @@
+{
+  "commit": "e9fef6f46835bc66528e6bfc3b0bc09c7908b7ba",
+  "run_id": "cabf96ece0442590c371a97ed1e47cbc9112c561e13c321dc48f07fffe9ebe5f",
+  "tokens": {
+    "A": 32,
+    "B": 33,
+    "C": 34,
+    "D": 35
+  },
+  "eos": [
+    151643,
+    151645
+  ],
+  "source_matched_sha256": "dbe62a38f512de7bfbfd3a3f81414137683342aecb6d17bddd9ddeca12cf0003",
+  "files": {
+    "summary.json": "22edcf31ecb0eb904360c2404de61a84c897bf9781460e1ed32ac967e0cc17b1",
+    "responses.csv": "1de539904fa3ba84912de0c22fc6f340baabec636efdad9375e95a0db4e51704"
+  }
+}
