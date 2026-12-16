@@ -11,7 +11,7 @@ from ..bridge import Bridge
 from ..field import Field, digest
 from ..files import check, read, sha, write, load_rows, dumps
 from ..models import FrozenModels
-from .design import design, COUNT, ALPHABETS, PARENT, SEED
+from .design import design, ALPHABETS, PARENT, SEED
 
 
 def visible_letters(case):
@@ -57,20 +57,23 @@ def measured_case(model, case, tokens):
     return record, e, snap.h, snap.logits, np.stack(vectors)
 
 
-def observe(root, parent):
+def observe(root, parent, *, protocol=design):
+    """Use a version-specific frozen plan with the shared inference path."""
+    expected = protocol()
+    count = expected["n"]
     start = perf_counter()
     out = root / "runtime"
     out.mkdir(exist_ok=False)
     try:
         plan = read(root / "plan.json")
-        if plan["design"] != design() or sha(parent / "complete.json") != PARENT:
+        if plan["design"] != expected or sha(parent / "complete.json") != PARENT:
             raise ValueError("design or parent drift")
         done = read(parent / "complete.json")
         check(parent, {k: done["files"][k] for k in ("bridge.npz", "manifest.json")})
         bridge = Bridge.load(parent / "bridge.npz")
         check(root / "inputs", plan["inputs"])
         cases = load_rows(root / "inputs/tasks.jsonl")
-        if len(cases) != COUNT or len({c["case_id"] for c in cases}) != COUNT:
+        if len(cases) != count or len({c["case_id"] for c in cases}) != count:
             raise ValueError("case count mismatch")
         model = FrozenModels("hf", "cuda", SEED)
         info = model.manifest()
@@ -103,12 +106,12 @@ def observe(root, parent):
                 array_index="records.jsonl line, zero based",
             ),
         )
-        shape = (COUNT, info["generator_vocab"])
+        shape = (count, info["generator_vocab"])
         first = np.lib.format.open_memmap(
             out / "first.npy", mode="w+", shape=shape, dtype=np.float32
         )
         second = np.lib.format.open_memmap(
-            out / "second.npy", mode="w+", shape=(COUNT, 2, shape[1]), dtype=np.float32
+            out / "second.npy", mode="w+", shape=(count, 2, shape[1]), dtype=np.float32
         )
         es, hs = [], []
         matched = 0
@@ -121,7 +124,7 @@ def observe(root, parent):
                 es.append(e)
                 hs.append(h)
                 if (i + 1) % 128 == 0 or i == 0:
-                    print(f"{i + 1}/{COUNT} {perf_counter() - start:.1f}s", flush=True)
+                    print(f"{i + 1}/{count} {perf_counter() - start:.1f}s", flush=True)
         first.flush()
         second.flush()
         np.savez(out / "features.npz", **bridge.transform(np.stack(es), np.stack(hs)))
@@ -131,7 +134,7 @@ def observe(root, parent):
             dict(
                 run_id=run_id,
                 matched_natural=matched,
-                exact_prefills=COUNT * 2,
+                exact_prefills=count * 2,
                 files={p.name: sha(p) for p in sorted(out.iterdir())},
                 elapsed_s=perf_counter() - start,
             ),

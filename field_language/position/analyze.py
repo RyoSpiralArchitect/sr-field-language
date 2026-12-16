@@ -42,7 +42,9 @@ def verify_trace(trace, start, eos):
         raise ValueError("trace inconsistent with first token or EOS budget")
 
 
-def opened(root):
+def opened(root, *, protocol=design, cohort=generate):
+    expected = protocol()
+    count = expected["n"]
     plan = read(root / "plan.json")
     rt = root / "runtime"
     done = read(rt / "complete.json")
@@ -51,11 +53,11 @@ def opened(root):
     info = manifest["model"]
     tokens = manifest["tokens"]
     if (
-        design() != plan["design"]
+        expected != plan["design"]
         or manifest["plan_sha256"] != sha(root / "plan.json")
         or done["run_id"] != manifest["run_id"]
         or done["run_id"] != digest([plan, info, tokens])
-        or done["exact_prefills"] != 2 * COUNT
+        or done["exact_prefills"] != 2 * count
         or manifest["hidden_edits"]
         or manifest["arm_order"] != "alphabetical"
         or not info["pretrained"]
@@ -65,12 +67,12 @@ def opened(root):
     check(root / "offline", plan["sealed"])
     prompts = load_rows(root / "inputs/tasks.jsonl")
     labels = load_rows(root / "offline/labels.jsonl")
-    cases, keys = generate()
+    cases, keys = cohort()
     if list(cases) != prompts or list(keys) != labels:
         raise ValueError("sealed design mismatch")
     recs = load_rows(rt / "records.jsonl")
     arrays = []
-    for name, shape in (("first", (COUNT,)), ("second", (COUNT, 2))):
+    for name, shape in (("first", (count,)), ("second", (count, 2))):
         x = np.load(rt / f"{name}.npy", mmap_mode="r", allow_pickle=False)
         if x.shape != shape + (info["generator_vocab"],) or x.dtype != np.float32:
             raise ValueError("logit array mismatch")
@@ -156,7 +158,9 @@ def case_axes(index, manifest, case, key, rec, first, second):
                 wording=key["wording"],
                 letter=c,
                 row=key["display"].index(c) + 1,
-                mention=key["mention_order"].index(c) + 1,
+                mention=None
+                if key["mention_order"] == "none"
+                else key["mention_order"].index(c) + 1,
                 is_gold=c == key["target"],
                 natural_start=c == start,
                 stop=stop,
